@@ -1,3 +1,6 @@
+server:
+  port: 8081
+
 spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/book_db
@@ -6,10 +9,39 @@ spring:
     driver-class-name: org.postgresql.Driver
 
   jpa:
+    defer-datasource-initialization: true
     hibernate:
       ddl-auto: update
-      show-sql: true
-      properties:
-        hibernate:
-          dialect: org.hibernate.dialect.PostgreSQLDialect
-          format_sql: true
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  mail:
+    host: smtp.mailtrap.io
+    port: 587
+    username: 9ea509386dd277
+    password: 218578d702876a
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+jwt:
+  secret: "your-very-long-secret-key-minimum-32-characters-change-this-in-production"
+  expiration: 86400000
+  issuer: "book-service"
+
+google:
+  recaptcha:
+    site-key: "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"
+    secret-key: "6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe"
+    verify-url: "https://www.google.com/recaptcha/api/siteverify"
+    enabled: true
+
+logging:
+  level:
+    com.example.service: DEBUG

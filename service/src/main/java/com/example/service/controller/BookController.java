@@ -49,7 +49,7 @@ public class BookController {
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
-    //удаление книги по id 
+    //удаление книги по id
     @DeleteMapping ("/{id}")
     public ResponseEntity<Void> delereBook(@PathVariable Long id){
         if(bookRepository.existsById(id)){

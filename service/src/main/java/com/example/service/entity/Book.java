@@ -13,6 +13,10 @@ public class Book {
     private String description;
     private String author;
 
+    @OneToOne(mappedBy = "book", cascade = CascadeType.ALL)
+    private BookFile bookFile;
+
+
     protected Book(){}
 
     public Book(String name, String description, String author){
@@ -29,10 +33,17 @@ public class Book {
     public Long getId(){
         return id;
     }
+    public void setId(Long id) {
+        this.id = id;}
+    public BookFile getBookFile(){
+        return bookFile;
+    }
+    public void setBookFile(BookFile bookFile) {
+        this.bookFile = bookFile;
+    }
     public String getName(){
         return name;
     }
-
     public void setName(String name) {
         this.name = name;
     }
