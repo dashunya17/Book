@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 @Component
 @ConfigurationProperties(prefix = "jwt")
 public class JwtProperties {
-    private String secret = "your-secret-key-change-this-in-production-with-at-least-256-bits";
+    private String secret = "development-jwt-secret-key-2024-change-in-production";
     private long expiration = 86400000;
     private String issuer = "auth-service";
     public String getSecret(){

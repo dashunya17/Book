@@ -22,7 +22,7 @@ import java.util.zip.ZipFile;
 
 @Service
 public class BookConversionService {
-    private static final int MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB лимит
+    private static final int MAX_FILE_SIZE = 50 * 1024 * 1024;
     private static final Logger logger = LoggerFactory.getLogger(BookConversionService.class);
 
     @Autowired
@@ -47,27 +47,19 @@ public class BookConversionService {
 
             Path bookPath = storageService.getBookFilePath(bookFile);
 
-            // Проверяем размер файла
             long fileSize = Files.size(bookPath);
             if (fileSize > MAX_FILE_SIZE) {
                 throw new IOException("Файл слишком большой: " + (fileSize / 1024 / 1024) + "MB. Максимум: " + (MAX_FILE_SIZE / 1024 / 1024) + "MB");
             }
-
             updateProgress(bookFile, 20, BookFile.ConversionStatus.PROCESSING);
-
-            // Определяем формат и конвертируем
             String htmlContent = convertBasedOnFormat(bookPath, bookFile);
-
             updateProgress(bookFile, 70, BookFile.ConversionStatus.PROCESSING);
-
             storageService.saveHtmlContent(bookFile, htmlContent);
-
             bookFile.setConversionStatus(BookFile.ConversionStatus.COMPLETED);
             bookFile.setConversionProgress(100);
             bookFile.setTotalPages(calculateTotalPages(htmlContent));
             bookFile.setFileSize(fileSize);
             bookFileRepository.save(bookFile);
-
             logger.info("Конвертация завершена: {}", bookFile.getOriginalFileName());
 
         } catch (Exception e) {
@@ -93,21 +85,17 @@ public class BookConversionService {
         } else if (fileName.endsWith(".html") || fileName.endsWith(".htm")) {
             return convertHtmlFile(filePath);
         } else {
-            // Пытаемся как текстовый файл
             return convertAsText(filePath);
         }
     }
 
     private String convertTxtFile(Path filePath) throws Exception {
-        // Читаем файл построчно с определением кодировки
         StringBuilder content = new StringBuilder();
         try (BufferedReader reader = Files.newBufferedReader(filePath, StandardCharsets.UTF_8)) {
             String line;
             boolean firstParagraph = true;
-
             while ((line = reader.readLine()) != null) {
                 if (line.trim().isEmpty()) {
-                    // Пустая строка - новый параграф
                     content.append("</p><p>");
                     firstParagraph = false;
                 } else {
@@ -129,10 +117,8 @@ public class BookConversionService {
     }
 
     private String convertPdfFile(Path filePath, BookFile bookFile) throws Exception {
-        // Если нет PDF библиотеки, используем fallback
         updateProgress(bookFile, 30, BookFile.ConversionStatus.PROCESSING);
 
-        // Fallback: пробуем извлечь текст через команду (если на сервере есть pdftotext)
         try {
             ProcessBuilder pb = new ProcessBuilder("pdftotext", filePath.toString(), "-");
             Process process = pb.start();
@@ -171,11 +157,9 @@ public class BookConversionService {
     }
 
     private String convertEpubFile(Path filePath, BookFile bookFile) throws Exception {
-        // EPUB это ZIP архив с XHTML файлами
         try (ZipFile zipFile = new ZipFile(filePath.toFile())) {
             StringBuilder htmlContent = new StringBuilder();
 
-            // Ищем файлы с содержанием
             zipFile.stream()
                     .filter(entry -> !entry.isDirectory())
                     .filter(entry -> entry.getName().toLowerCase().endsWith(".xhtml") ||
@@ -202,7 +186,6 @@ public class BookConversionService {
             }
         }
 
-        // Fallback: показываем информацию о файле
         return wrapInHtmlTemplate(
                 "<div style='text-align: center; padding: 50px;'>" +
                         "<h3>EPUB файл: " + StringEscapeUtils.escapeHtml4(bookFile.getOriginalFileName()) + "</h3>" +
@@ -214,10 +197,8 @@ public class BookConversionService {
     }
 
     private String convertFb2File(Path filePath) throws Exception {
-        // FB2 это XML файл
         String content = Files.readString(filePath, StandardCharsets.UTF_8);
 
-        // Простая конвертация FB2 тегов в HTML (базовая)
         String html = content
                 .replaceAll("<\\?xml[^>]*\\?>", "")
                 .replaceAll("<description>.*?</description>", "")
@@ -235,7 +216,6 @@ public class BookConversionService {
                 .replaceAll("<emphasis>", "<em>")
                 .replaceAll("</emphasis>", "</em>");
 
-        // Убираем лишние теги
         html = html.replaceAll("<[^>]+>", " ").replaceAll("\\s+", " ").trim();
 
         return wrapInHtmlTemplate(
@@ -250,7 +230,6 @@ public class BookConversionService {
     }
 
     private String convertAsText(Path filePath) throws Exception {
-        // Пытаемся определить кодировку и прочитать как текст
         try {
             String content = Files.readString(filePath, StandardCharsets.UTF_8);
             return wrapInHtmlTemplate(
@@ -258,7 +237,6 @@ public class BookConversionService {
                     "Текст"
             );
         } catch (Exception e) {
-            // Если не UTF-8, пробуем другие кодировки
             byte[] bytes = Files.readAllBytes(filePath);
             for (String encoding : new String[]{"UTF-8", "Windows-1251", "KOI8-R", "ISO-8859-1"}) {
                 try {
@@ -333,20 +311,18 @@ public class BookConversionService {
     private void updateProgress(BookFile bookFile, int progress, BookFile.ConversionStatus status) {
         bookFile.setConversionProgress(progress);
         bookFile.setConversionStatus(status);
-        // Сохраняем не каждый раз, а только при значительных изменениях
         if (progress % 20 == 0 || progress == 100) {
-            bookFileRepository.save(bookFile);
+            bookFileRepository.saveAndFlush(bookFile);
         }
     }
 
     private Integer calculateTotalPages(String htmlContent) {
-        // Более точный расчет - считаем только текст без тегов
         String textOnly = htmlContent
                 .replaceAll("<[^>]+>", " ")
                 .replaceAll("\\s+", " ")
                 .trim();
 
-        int charsPerPage = 2500; // Средняя страница
+        int charsPerPage = 2500;
         return Math.max(1, textOnly.length() / charsPerPage);
     }
 }

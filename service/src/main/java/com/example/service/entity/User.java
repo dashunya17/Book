@@ -1,10 +1,15 @@
 package com.example.service.entity;
 
 import jakarta.persistence.*;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+
+import java.util.Collection;
+import java.util.Collections;
 
 @Entity
 @Table(name = "users")
-public class User {
+public class User  {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -14,6 +19,7 @@ public class User {
     private String roles = "USER";
     @Column(name = "enabled")
     private Boolean enabled = false;
+
 
     public User(){
         super();
@@ -26,6 +32,7 @@ public class User {
         this.roles = roles;
         this.enabled = false;
     }
+
     @Override
     public String toString(){
         return String.format(
@@ -65,7 +72,7 @@ public class User {
         this.roles = roles;
     }
     public boolean isEnabled(){
-        return enabled;
+        return enabled != null ? enabled : false;
     }
     public void  setEnabled(Boolean enabled){
         this.enabled=enabled;

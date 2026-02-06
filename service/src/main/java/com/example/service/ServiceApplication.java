@@ -8,9 +8,11 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import com.example.service.repository.BookRepository;
+import org.springframework.scheduling.annotation.EnableAsync;
 
 
 @SpringBootApplication
+@EnableAsync
 public class ServiceApplication {
 
 	private static final Logger logger = LoggerFactory.getLogger(ServiceApplication.class);
@@ -36,13 +38,11 @@ public class ServiceApplication {
 			});
 			logger.info("");
 
-			//поиск клиента по ID
 			Book book = repository.findById(2L);
 			logger.info("Книга найдена с помощью findById(2L): ");
 			logger.info(book.toString());
 			logger.info("");
 
-			//поиск по названию книги
 			logger.info("Книга найдена по названию (1984): ");
 			repository.findByName("1984").forEach(name1 -> {
 				logger.info(name1.toString());

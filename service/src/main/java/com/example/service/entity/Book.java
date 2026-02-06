@@ -2,6 +2,9 @@ package com.example.service.entity;
 
 import jakarta.persistence.*;
 
+import java.util.HashSet;
+import java.util.Set;
+
 @Entity
 @Table(name = "books")
 public class Book {
@@ -15,7 +18,8 @@ public class Book {
 
     @OneToOne(mappedBy = "book", cascade = CascadeType.ALL)
     private BookFile bookFile;
-
+    @ManyToMany(mappedBy = "books")
+    private Set<BookShelf> shelves = new HashSet<>();
 
     protected Book(){}
 
@@ -58,5 +62,13 @@ public class Book {
     }
     public void setAuthor(String author){
         this.author = author;
+    }
+
+    public Set<BookShelf> getShelves() {
+        return shelves;
+    }
+
+    public void setShelves(Set<BookShelf> shelves) {
+        this.shelves = shelves;
     }
 }

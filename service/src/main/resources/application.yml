@@ -20,7 +20,7 @@ spring:
 
   mail:
     host: smtp.mailtrap.io
-    port: 587
+    port: 2525
     username: 9ea509386dd277
     password: 218578d702876a
     properties:
@@ -29,6 +29,11 @@ spring:
           auth: true
           starttls:
             enable: true
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
 
 jwt:
   secret: "your-very-long-secret-key-minimum-32-characters-change-this-in-production"
@@ -41,7 +46,21 @@ google:
     secret-key: "6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe"
     verify-url: "https://www.google.com/recaptcha/api/siteverify"
     enabled: true
+app:
+  upload:
+    dir: uploads
+  books:
+    dir: books
+  html:
+    dir: html-books
 
 logging:
   level:
     com.example.service: DEBUG
+    org.springframework.security: DEBUG
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method

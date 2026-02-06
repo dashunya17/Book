@@ -14,7 +14,7 @@ public class MailConfig {
     public JavaMailSender javaMailSender(){
         JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
         mailSender.setHost("smtp.mailtrap.io");
-        mailSender.setPort(587);
+        mailSender.setPort(2525);
         mailSender.setUsername("9ea509386dd277");
         mailSender.setPassword("218578d702876a");
 

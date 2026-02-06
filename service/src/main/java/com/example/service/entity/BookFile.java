@@ -20,7 +20,7 @@ public class BookFile {
     private Book book;
     private String htmlFilePath;
     @Enumerated(EnumType.STRING)
-    private ConversionStatus conversionStatus = ConversionStatus.RENDING;
+    private ConversionStatus conversionStatus = ConversionStatus.PENDING;
     private Integer conversionProgress = 0;
     private Integer totalPages;
     private LocalDateTime createdAt;
@@ -34,6 +34,7 @@ public class BookFile {
     protected void onUpdate(){
         updateAt = LocalDateTime.now();
     }
+
     public BookFile() {
     }
     public BookFile(String fileName, String originalFileName, String filePath, Long fileSize, String contentType,Book book,String htmlFilePath,ConversionStatus conversionStatus, Integer conversionProgress, Integer totalPages){
@@ -126,7 +127,7 @@ public class BookFile {
         this.updateAt = updateAt;
     }
     public enum ConversionStatus{
-        RENDING, PROCESSING, COMPLETED, FAILED
+        PENDING, PROCESSING, COMPLETED, FAILED
     }
     @Override
     public String toString(){

@@ -1,5 +1,6 @@
 package com.example.service.controller;
 
+import com.example.service.dto.LoginRequest;
 import com.example.service.entity.User;
 import com.example.service.repository.UserRepository;
 import com.example.service.service.CustomUserDetailsService;
@@ -36,12 +37,11 @@ public class LoginController {
     private JwtService jwtService;
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody User requestUser) {
-
-        User user = userRepository.findByUserName(requestUser.getUserName()).stream().findFirst().orElse(null);
-        if (user == null || !passwordEncoder.matches(requestUser.getPassword(), user.getPassword())) {
+    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+        User user = userRepository.findByUserName(request.getUsername()).orElse(null);
+        if (user == null || !passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             Map<String, String> response = new HashMap<>();
-            response.put("Ошибка", "Неверное имя пользователя или пароль");
+            response.put("error", "Неверное имя пользователя или пароль");
             return ResponseEntity.status(401).body(response);
         }
 
@@ -53,9 +53,9 @@ public class LoginController {
 
         try {
             Authentication authentication = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(requestUser.getUserName(), requestUser.getPassword()));
+                    new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
 
-            UserDetails userDetails = userDetailsService.loadUserByUsername(requestUser.getUserName());
+            UserDetails userDetails = userDetailsService.loadUserByUsername(request.getUsername());
             String jwtToken = jwtService.generateToken(userDetails);
 
             Map<String, Object> response = new HashMap<>();

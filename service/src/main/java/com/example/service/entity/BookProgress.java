@@ -14,7 +14,7 @@ public class BookProgress {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @ManyToOne
-    @JoinColumn(name = " user_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
     @ManyToOne
     @JoinColumn(name = "book_id", nullable = false)
@@ -33,7 +33,7 @@ public class BookProgress {
         updatedAt = LocalDateTime.now();
         lastReadAt = LocalDateTime.now();
     }
-    @PrePersist
+    @PreUpdate
     protected void onUpdate(){
         updatedAt = LocalDateTime.now();
         lastReadAt = LocalDateTime.now();
